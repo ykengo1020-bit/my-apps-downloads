@@ -1,6 +1,6 @@
 {
   "name": "minecraft-ai",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Minecraft 1.20.1 で動くAIボット + PC用コントロールパネル",
   "main": "desktop/main.js",
   "private": true,

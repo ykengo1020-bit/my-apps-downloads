@@ -1,4 +1,4 @@
-Minecraft AI (Windows版) v1.0.0
+Minecraft AI (Windows版) v1.0.1
 ================================
 
 Minecraftの世界にAIのプレイヤーを参加させて、ゲーム内チャットで話しかけたり、
