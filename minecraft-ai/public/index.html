@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minecraft AI コントロールパネル</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="titlebar" aria-hidden="true"><img src="favicon.png" alt=""><span>Minecraft AI</span></div>
+<div class="app">
+  <!-- サイドバー -->
+  <aside class="sidebar">
+    <div class="brand">
+      <img class="brand-logo" src="logo.png" alt="">
+      <div>
+        <div class="brand-title">Minecraft AI</div>
+        <div class="brand-sub">コントロールパネル</div>
+      </div>
+    </div>
+    <button class="inst-switch" id="instSwitch" title="インスタンスを切り替える">
+      <span class="inst-ic sm" id="instSwitchIc"></span>
+      <span class="inst-switch-text"><b id="instSwitchName">-</b><span id="instSwitchSub">-</span></span>
+      <i data-icon="chevron"></i>
+    </button>
+    <nav class="nav">
+      <button class="nav-item active" data-page="home"><i data-icon="home"></i>ホーム</button>
+      <button class="nav-item" data-page="instances"><i data-icon="box"></i>インスタンス</button>
+      <button class="nav-item" data-page="bots"><i data-icon="bot"></i>ボット</button>
+      <button class="nav-item" data-page="groups"><i data-icon="users"></i>グループ</button>
+      <button class="nav-item" data-page="inventory"><i data-icon="bag"></i>持ち物</button>
+      <button class="nav-item" data-page="blueprints"><i data-icon="layers"></i>設計図</button>
+      <button class="nav-item" data-page="settings"><i data-icon="gear"></i>設定</button>
+      <button class="nav-item" data-page="help"><i data-icon="help"></i>使い方</button>
+    </nav>
+    <div class="usage-card hidden" id="usageCard"></div>
+    <div class="side-status">
+      <div class="status-line"><span class="dot" id="statusDot"></span><span id="statusText">未接続</span></div>
+      <div class="side-server" id="sideServer">-</div>
+      <div class="side-btns">
+        <button class="btn btn-primary btn-sm" id="connectAllBtn">全員接続</button>
+        <button class="btn btn-sm" id="disconnectAllBtn">全員切断</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="botbar" id="botBar"></div>
+    <!-- ===== ホーム ===== -->
+    <section class="page active" id="page-home">
+      <div class="home-grid">
+        <div class="col-left">
+          <div class="card hero">
+            <div class="hero-avatar" id="avatar">AI</div>
+            <div class="hero-info">
+              <div class="hero-name" id="botName">AI_Bot</div>
+              <div class="hero-meta">
+                <span class="chip" id="modeChip">待機中</span>
+                <span class="chip chip-ai" id="aiChip">AI: -</span>
+                <span class="chip chip-think hidden" id="thinkChip">考え中…</span>
+                <button type="button" class="chip chip-group hidden" id="groupChip" title="グループを開く"></button>
+              </div>
+            </div>
+            <div class="hero-actions">
+              <button class="auto-toggle" id="autoBtn" type="button" aria-pressed="false" title="ひまなときに自分でやることを決めます">
+                <span class="auto-knob"></span><span class="auto-label">自立モード</span>
+              </button>
+              <button class="btn btn-primary" id="connectBtn">接続する</button>
+            </div>
+          </div>
+
+          <div class="card goal-card">
+            <div class="card-title"><span class="title-ic"><i data-icon="target"></i>ゴール</span> <span class="goal-status" id="goalStatus"></span></div>
+            <form class="goal-form" id="goalForm">
+              <input id="goalText" list="goalIdeas" placeholder="例: 鉄のツルハシを作る" autocomplete="off">
+              <button class="btn btn-primary" id="goalStartBtn">開始</button>
+              <button type="button" class="btn btn-danger hidden" id="goalStopBtn">中止</button>
+            </form>
+            <datalist id="goalIdeas">
+              <option value="木のツルハシを作る"><option value="石の道具を一式そろえる"><option value="鉄のツルハシを作る">
+              <option value="かまどを作って石を焼く"><option value="原木を32個集める"><option value="ダイヤモンドを手に入れる">
+            </datalist>
+            <div class="goal-body" id="goalBody">
+              <div class="muted small">ゴールを入れると、AIが計画を立てて1段階ずつ進めます。ゲーム内でも <code>!goal 鉄のツルハシを作る</code> で設定できます。</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">ステータス</div>
+            <div class="bars">
+              <div class="bar-row">
+                <span class="bar-label"><i data-icon="heart"></i>体力</span>
+                <div class="pips" id="hpBar"></div>
+                <span class="bar-val" id="hpVal">-</span>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label"><i data-icon="food"></i>満腹度</span>
+                <div class="pips" id="foodBar"></div>
+                <span class="bar-val" id="foodVal">-</span>
+              </div>
+            </div>
+            <div class="stats">
+              <div class="stat"><div class="stat-k">座標</div><div class="stat-v mono" id="posVal">-</div></div>
+              <div class="stat"><div class="stat-k">ディメンション</div><div class="stat-v" id="dimVal">-</div></div>
+              <div class="stat"><div class="stat-k">時間</div><div class="stat-v" id="timeVal">-</div></div>
+              <div class="stat"><div class="stat-k">レベル</div><div class="stat-v" id="xpVal">-</div></div>
+              <div class="stat"><div class="stat-k">手に持つ物</div><div class="stat-v" id="heldVal">-</div></div>
+              <div class="stat"><div class="stat-k">Ping</div><div class="stat-v" id="pingVal">-</div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              クイック操作
+              <label class="target-select">対象:
+                <select id="targetPlayer"><option value="">(近くの人)</option></select>
+              </label>
+            </div>
+            <div class="quick-grid">
+              <button class="qbtn" data-action="follow"><i data-icon="follow"></i>ついてきて</button>
+              <button class="qbtn" data-action="come"><i data-icon="pin"></i>こっちに来て</button>
+              <button class="qbtn danger" data-action="stop"><i data-icon="stop"></i>止まって</button>
+              <button class="qbtn" data-action="guard"><i data-icon="shield"></i>守って</button>
+              <button class="qbtn" data-action="guard-here"><i data-icon="flag"></i>ここを守って</button>
+              <button class="qbtn" data-action="attack"><i data-icon="sword"></i>敵を倒して</button>
+              <button class="qbtn" data-action="eat"><i data-icon="apple"></i>食べて</button>
+              <button class="qbtn" data-action="sleep"><i data-icon="moon"></i>寝て</button>
+              <button class="qbtn" data-action="jump"><i data-icon="up"></i>ジャンプ</button>
+            </div>
+            <div class="forms">
+              <form class="inline-form" id="collectForm">
+                <span class="form-label"><i data-icon="pickaxe"></i>集める</span>
+                <input list="blockList" id="collectBlock" placeholder="ブロック (例: oak_log)" required>
+                <input type="number" id="collectCount" value="16" min="1" max="256" class="num">
+                <button class="btn btn-sm">実行</button>
+              </form>
+              <form class="inline-form" id="gotoForm">
+                <span class="form-label"><i data-icon="compass"></i>移動</span>
+                <input type="number" id="gotoX" placeholder="X" class="num" required>
+                <input type="number" id="gotoY" placeholder="Y" class="num">
+                <input type="number" id="gotoZ" placeholder="Z" class="num" required>
+                <button class="btn btn-sm">実行</button>
+              </form>
+              <form class="inline-form" id="craftForm">
+                <span class="form-label"><i data-icon="hammer"></i>作る</span>
+                <input list="itemList" id="craftItem" placeholder="アイテム (例: stick)" required>
+                <input type="number" id="craftCount" value="1" min="1" max="64" class="num">
+                <button class="btn btn-sm">実行</button>
+              </form>
+            </div>
+            <datalist id="blockList">
+              <option value="log">原木(全種類)</option><option value="oak_log">オークの原木</option>
+              <option value="birch_log">シラカバの原木</option><option value="spruce_log">トウヒの原木</option>
+              <option value="stone">石</option><option value="cobblestone">丸石</option><option value="dirt">土</option>
+              <option value="sand">砂</option><option value="gravel">砂利</option><option value="coal_ore">石炭鉱石</option>
+              <option value="iron_ore">鉄鉱石</option><option value="copper_ore">銅鉱石</option>
+              <option value="diamond_ore">ダイヤモンド鉱石</option><option value="wheat">小麦</option>
+            </datalist>
+            <datalist id="itemList">
+              <option value="crafting_table">作業台</option><option value="stick">棒</option>
+              <option value="oak_planks">オークの板材</option><option value="wooden_pickaxe">木のツルハシ</option>
+              <option value="stone_pickaxe">石のツルハシ</option><option value="stone_sword">石の剣</option>
+              <option value="furnace">かまど</option><option value="torch">松明</option><option value="chest">チェスト</option>
+            </datalist>
+          </div>
+
+          <div class="card">
+            <div class="card-title">周りのようす <span class="muted small">半径32ブロック</span></div>
+            <div class="radar-wrap">
+              <canvas id="radar" width="260" height="260"></canvas>
+              <ul class="entity-list" id="entityList"><li class="muted">接続するとここに表示されます</li></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-right">
+          <div class="card chat-card">
+            <div class="card-title">
+              チャット & ログ
+              <div class="filters" id="logFilters">
+                <button class="fchip active" data-f="all">すべて</button>
+                <button class="fchip" data-f="chat">会話</button>
+                <button class="fchip" data-f="action">行動</button>
+                <button class="fchip" data-f="system">システム</button>
+              </div>
+            </div>
+            <div class="log" id="log"></div>
+            <form class="chat-input" id="chatForm">
+              <div class="seg" id="chatMode">
+                <button type="button" class="seg-btn active" data-mode="instruct" title="AIに考えて行動してもらう"><i data-icon="spark"></i>AIに指示</button>
+                <button type="button" class="seg-btn" data-mode="say" title="ボットにそのまま発言させる"><i data-icon="chat"></i>そのまま発言</button>
+              </div>
+              <div class="chat-row">
+                <input id="chatText" autocomplete="off" placeholder="例: 木を10本集めてきて">
+                <button class="btn btn-primary" id="sendBtn">送信</button>
+              </div>
+            </form>
+            <div class="chat-tools">
+              <button class="link-btn" id="clearMemBtn"><i data-icon="reset"></i>AIの記憶をリセット</button>
+              <button class="link-btn" id="clearLogBtn">ログを消す</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== インスタンス ===== -->
+    <section class="page" id="page-instances">
+      <div id="instLibrary">
+        <div class="page-head with-actions">
+          <div>
+            <h1>インスタンス</h1>
+            <p class="muted">サーバー・バージョン・MOD・ボット・AIの設定を、まとめていくつも作って切り替えられます。</p>
+          </div>
+          <div class="head-actions"><button class="btn btn-primary" id="instNewBtn"><i data-icon="plus"></i>新しいインスタンス</button></div>
+        </div>
+        <div class="icards" id="instCards"></div>
+      </div>
+
+      <div id="instDetail" class="hidden">
+        <button class="link-btn back" id="instBack"><i data-icon="chevron" class="rot90"></i>インスタンス一覧</button>
+        <div class="card inst-hero" id="instHero"></div>
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-itab="mods" role="tab">MOD</button>
+          <button class="tab" data-itab="settings" role="tab">設定</button>
+        </div>
+
+        <div class="itab" id="itab-mods">
+          <div class="mods-toolbar">
+            <input id="modFilter" placeholder="入っているMODを絞り込む" autocomplete="off">
+            <button class="btn" id="modsRefresh"><i data-icon="refresh"></i>更新を確認</button>
+            <button class="btn" id="modsFolder"><i data-icon="folder"></i>フォルダを開く</button>
+            <button class="btn btn-primary" id="modsBrowseBtn"><i data-icon="plus"></i>MODを探す</button>
+          </div>
+          <div class="mods-note muted small" id="modsNote"></div>
+          <div class="mods-layout">
+            <div class="card mod-list-card">
+              <div class="card-title"><span class="title-ic"><i data-icon="box"></i>入っているMOD <span class="muted small" id="modCount"></span></span><button class="btn btn-sm hidden" id="modsUpdateAll">すべて更新</button></div>
+              <div class="mod-list" id="modList"></div>
+            </div>
+            <div class="card mod-browse hidden" id="modBrowse">
+              <div class="card-title"><span class="title-ic"><i data-icon="search"></i>Modrinth で探す</span><button class="icon-btn" id="modBrowseClose" title="閉じる" aria-label="閉じる"><i data-icon="close"></i></button></div>
+              <form class="mod-search" id="modSearchForm" autocomplete="off">
+                <input id="modQuery" placeholder="MODの名前・キーワード (例: sodium, 家具, 工業)">
+                <select id="modSort"><option value="relevance">関連が高い順</option><option value="downloads">人気順</option><option value="updated">更新が新しい順</option><option value="newest">新着順</option></select>
+              </form>
+              <div class="mod-results" id="modResults"></div>
+              <button class="btn btn-sm hidden mod-more" id="modMore">もっと見る</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="itab hidden" id="itab-settings">
+          <div class="card">
+            <form class="inst-form" id="instEditForm" autocomplete="off"></form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ボット ===== -->
+    <section class="page" id="page-bots">
+      <div class="page-head with-actions">
+        <div>
+          <h1>ボット</h1>
+          <p class="muted">全員の様子をまとめて見られます。カードを右クリックするとグループに入れられます。</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn" id="botsConnectAll"><i data-icon="plug"></i>全員接続</button>
+          <button class="btn btn-primary" id="botsAdd"><i data-icon="plus"></i>ボットを追加</button>
+        </div>
+      </div>
+      <div class="bcards" id="botCards"></div>
+    </section>
+
+    <!-- ===== グループ ===== -->
+    <section class="page" id="page-groups">
+      <div class="page-head with-actions">
+        <div>
+          <h1>グループ</h1>
+          <p class="muted">ボットをドラッグしてチームを作ります。チームに指示を出すと、役割を分けて協力します。</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-primary" id="groupNewBtn"><i data-icon="plus"></i>新しいグループ</button>
+        </div>
+      </div>
+      <div class="tray" id="tray" data-drop="none">
+        <div class="tray-head"><b>グループに入っていないボット</b><span class="muted small">ボットを別のボットに重ねると、グループができます</span></div>
+        <div class="tiles" id="trayTiles"></div>
+      </div>
+      <div class="glist" id="groupList"></div>
+      <div class="newdrop" id="newDrop" data-drop="new"><i data-icon="plus"></i>ここに落とすと新しいグループを作ります</div>
+    </section>
+
+    <!-- ===== 持ち物 ===== -->
+    <section class="page" id="page-inventory">
+      <div class="page-head">
+        <h1>持ち物</h1>
+        <p class="muted">アイテムをクリックすると、装備したり渡したりできます。</p>
+      </div>
+      <div class="card inv-card">
+        <div class="inv-layout">
+          <div>
+            <div class="inv-label">防具</div>
+            <div class="armor-grid" id="armorGrid"></div>
+            <div class="inv-label">オフハンド</div>
+            <div class="armor-grid" id="offhandGrid"></div>
+          </div>
+          <div class="inv-main">
+            <div class="inv-label">インベントリ</div>
+            <div class="inv-grid" id="invGrid"></div>
+            <div class="inv-label">ホットバー</div>
+            <div class="inv-grid hotbar" id="hotbarGrid"></div>
+          </div>
+        </div>
+        <div class="inv-label" style="margin-top:18px">まとめて見る</div>
+        <div class="inv-list" id="invList"></div>
+        <div class="inv-actions">
+          <button class="btn" id="dropAllBtn"><i data-icon="trash"></i>全部捨てる</button>
+        </div>
+      </div>
+      <div class="item-menu hidden" id="itemMenu">
+        <div class="item-menu-title" id="itemMenuTitle"></div>
+        <button data-im="equip"><i data-icon="hand"></i>装備する / 持つ</button>
+        <button data-im="give"><i data-icon="gift"></i>対象の人に渡す</button>
+        <button data-im="drop1"><i data-icon="down"></i>1個捨てる</button>
+        <button data-im="drop"><i data-icon="trash"></i>全部捨てる</button>
+      </div>
+    </section>
+
+    <!-- ===== 設計図 ===== -->
+    <section class="page" id="page-blueprints">
+      <div class="page-head bp-head">
+        <div>
+          <h1>設計図</h1>
+          <p class="muted">建物の設計図を選んで、ボットに建ててもらえます。</p>
+        </div>
+        <button class="btn" id="bpFolderBtn" type="button"><i data-icon="folder"></i>フォルダを開く</button>
+      </div>
+      <div class="bp-layout">
+        <div class="bp-side">
+          <div class="card">
+            <div class="card-title"><span class="title-ic"><i data-icon="wand"></i>文章から作る</span></div>
+            <textarea id="bpPrompt" rows="3" placeholder="例: 石レンガの土台に木の壁、ガラス窓が4つある2階建ての小さな家"></textarea>
+            <button class="btn btn-primary btn-block" id="bpGenBtn" type="button" style="margin-top:8px">AIで設計図を作る</button>
+            <p class="muted small" style="margin:10px 0 0">建物の画像や細かい説明は、Claudeとのチャットに送ると設計図にして、このフォルダに入れてもらえます。</p>
+          </div>
+          <label class="bp-drop" id="bpDrop">
+            <input type="file" id="bpFile" accept=".litematic,.json" multiple hidden>
+            <span class="drop-ic"><i data-icon="layers"></i></span>
+            <span class="drop-text"><b>.litematic</b> をここに落とす<br><span class="muted small">またはクリックしてファイルを選ぶ</span></span>
+          </label>
+          <div class="bp-list" id="bpList"></div>
+        </div>
+        <div class="card bp-detail" id="bpDetail"><div class="empty muted">左の一覧から設計図を選んでください</div></div>
+      </div>
+    </section>
+
+    <!-- ===== 設定 ===== -->
+    <section class="page" id="page-settings">
+      <div class="page-head">
+        <h1>設定</h1>
+        <p class="muted">変更したら下の「保存」を押してください。サーバー設定は再接続で反映されます。</p>
+      </div>
+      <form id="settingsForm" class="settings">
+        <div class="card">
+          <div class="card-title"><span class="title-ic"><i data-icon="globe"></i>サーバー接続</span></div>
+          <div class="field-grid">
+            <label class="field"><span>サーバーアドレス</span><input name="server.host" placeholder="localhost"></label>
+            <label class="field"><span>ポート</span><input name="server.port" type="number" placeholder="25565"></label>
+            <label class="field"><span>ログイン方式</span>
+              <select name="server.auth">
+                <option value="offline">オフライン (online-mode=false のサーバー)</option>
+                <option value="microsoft">Microsoftアカウント</option>
+              </select>
+            </label>
+            <label class="field"><span>バージョン</span><input name="server.version" placeholder="1.20.1"></label>
+            <label class="field switch-field"><span>切断されたら自動で再接続</span><input type="checkbox" name="server.autoReconnect" class="switch"></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="title-ic"><i data-icon="users"></i>ボット一覧</span> <button type="button" class="btn btn-sm" id="addBotBtn"><i data-icon="plus"></i>ボットを追加</button></div>
+          <p class="muted small" style="margin:-4px 0 12px">名前は英数字と _ で3〜16文字。性格を空欄にすると、下の「AI」の性格を使います。</p>
+          <div class="skin-status" id="skinStatus"></div>
+          <div class="bot-rows" id="botRows"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="title-ic"><i data-icon="bot"></i>AI</span></div>
+          <div class="field-grid">
+            <label class="field"><span>AIの種類</span><select name="ai.provider" id="providerSelect"></select></label>
+            <label class="field"><span>接続先URL <em class="muted">(空欄で標準)</em></span><input name="ai.baseUrl" id="baseUrlInput"></label>
+            <label class="field" id="apiKeyField"><span>APIキー</span><input name="ai.apiKey" type="password" autocomplete="off" placeholder="sk-..."></label>
+            <label class="field"><span>モデル</span>
+              <div class="with-btn">
+                <input name="ai.model" id="modelInput" list="modelList" placeholder="空欄で標準">
+                <button type="button" class="btn btn-sm" id="fetchModelsBtn">一覧取得</button>
+              </div>
+              <datalist id="modelList"></datalist>
+            </label>
+            <label class="field"><span>返事をするタイミング</span>
+              <select name="ai.replyMode">
+                <option value="mention">名前を呼ばれたとき (+会話の続き)</option>
+                <option value="all">全部のチャットに反応</option>
+                <option value="whisper">ささやき(/msg)だけ</option>
+                <option value="off">返事しない</option>
+              </select>
+            </label>
+            <label class="field"><span>話す言語</span><input name="ai.language"></label>
+            <label class="field"><span>性格の強さ (頼まれごとへの反応)</span>
+              <select name="ai.independence">
+                <option value="low">素直 (ほとんど反対しない)</option>
+                <option value="normal">ふつう (納得できないと反対・提案する)</option>
+                <option value="high">頑固 (納得しないと動かない・交換条件を出す)</option>
+              </select>
+            </label>
+            <label class="field"><span>創造性 (temperature): <b id="tempVal"></b></span><input name="ai.temperature" type="range" min="0" max="1.5" step="0.1"></label>
+            <label class="field"><span>覚えておく会話の数</span><input name="ai.maxHistory" type="number" min="2" max="100"></label>
+            <label class="field"><span>会話用の軽いモデル <em class="muted">(空欄なら使わない)</em></span><input name="ai.lightModel" id="lightModelInput" list="modelList" placeholder="例: openai/gpt-oss-20b"></label>
+            <label class="field full"><span>性格・キャラクター設定 (全員共通)</span><textarea name="ai.personality" rows="4"></textarea></label>
+          </div>
+          <p class="muted small field-note">会話用の軽いモデルを入れると、チャットの返事だけそのモデルを使い、計画や作業はメインのモデルで考えます。Groq は上限がモデルごとに別なので、使える量が増えます。</p>
+          <div class="test-row">
+            <button type="button" class="btn" id="testAiBtn"><i data-icon="plug"></i>AIの接続テスト</button>
+            <span class="muted small" id="testResult"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="title-ic"><i data-icon="layers"></i>予備のAI</span><button type="button" class="btn btn-sm" id="fbAddBtn"><i data-icon="plus"></i>予備を追加</button></div>
+          <p class="muted small" style="margin:-4px 0 12px">メインのAIが回数制限・残高切れ・エラーで使えないとき、上から順に自動で切り替えます。回復したらメインに戻ります。<br>Groq・Gemini・Mistral・OpenRouter など、<b>ちがうサービス</b>を並べてください (同じサービスでアカウントを何個も作るのは、多くのサービスで規約違反です)。</p>
+          <div class="fb-list" id="fbList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="title-ic"><i data-icon="zap"></i>行動</span></div>
+          <div class="field-grid">
+            <label class="field"><span>命令できる人 <em class="muted">(カンマ区切り・空欄で全員)</em></span><input name="behavior.owner" placeholder="あなたのMinecraft ID"></label>
+            <label class="field"><span>コマンドの頭文字</span><input name="behavior.commandPrefix" maxlength="3"></label>
+            <label class="field"><span>自立モード: 何秒ひまだったら自分で動き出すか</span><input name="behavior.autoIdleSeconds" type="number" min="10" max="3600"></label>
+            <label class="field"><span>設計図から建てるとき</span>
+              <select name="behavior.buildMode">
+                <option value="survival">サバイバル (材料を1つずつ置く)</option>
+                <option value="command">コマンド (一瞬で建つ・材料いらない・チート許可が必要)</option>
+              </select>
+            </label>
+            <label class="field switch-field"><span>サーバーのFabricTailorでスキンを変える (みんなに見える)</span><input type="checkbox" name="behavior.skinViaServer" class="switch"></label>
+            <label class="field"><span>スキンの体型</span>
+              <select name="behavior.skinModel"><option value="classic">スティーブ型 (腕が太い)</option><option value="slim">アレックス型 (腕が細い)</option></select>
+            </label>
+            <label class="field switch-field"><span>クラフトできないときはコマンドで代わりに作る</span><input type="checkbox" name="behavior.craftByCommand" class="switch"></label>
+            <label class="field switch-field"><span>死んだら、やっていたことを途中から続ける</span><input type="checkbox" name="behavior.resumeAfterDeath" class="switch"></label>
+            <label class="field switch-field"><span>死んだら、落とした物を拾いに戻る</span><input type="checkbox" name="behavior.retrieveItems" class="switch"></label>
+            <label class="field switch-field"><span>お腹が減ったら自動で食べる</span><input type="checkbox" name="behavior.autoEat" class="switch"></label>
+            <label class="field switch-field"><span>敵が近づいたら自動で戦う</span><input type="checkbox" name="behavior.autoDefend" class="switch"></label>
+            <label class="field switch-field"><span>暇なときプレイヤーの方を見る</span><input type="checkbox" name="behavior.lookAtPlayers" class="switch"></label>
+            <label class="field switch-field"><span>行動の結果をチャットで報告</span><input type="checkbox" name="behavior.announceResults" class="switch"></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="title-ic"><i data-icon="monitor"></i>この画面</span></div>
+          <div class="field-grid">
+            <label class="field"><span>画面のポート <em class="muted">(再起動で反映)</em></span><input name="gui.port" type="number"></label>
+            <label class="field full"><span>スキンを置くMinecraftのフォルダ <em>(自動で見つからないときだけ。1行に1つ)</em></span><textarea id="skinFoldersInput" rows="2" placeholder="例: C:\Users\PC_User\AppData\Roaming\.minecraft"></textarea></label>
+            <label class="field switch-field"><span>起動時にブラウザを開く</span><input type="checkbox" name="gui.openBrowser" class="switch"></label>
+          </div>
+        </div>
+
+        <div class="save-bar">
+          <button type="button" class="btn" id="resetFormBtn">元に戻す</button>
+          <button class="btn btn-primary"><i data-icon="save"></i>保存</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===== 使い方 ===== -->
+    <section class="page" id="page-help">
+      <div class="page-head"><h1>使い方</h1></div>
+      <div class="help-grid">
+        <div class="card">
+          <div class="card-title">はじめかた</div>
+          <ol class="steps">
+            <li><b>設定</b> でサーバーのアドレスとポートを入れる (自分のPCのサーバーなら <code>localhost</code>)</li>
+            <li><b>設定</b> でAIを選ぶ (LM Studio / Ollama なら無料。OpenAI・Gemini・ClaudeはAPIキーが必要)</li>
+            <li>左下の <b>接続する</b> を押す</li>
+            <li>Minecraftのチャットでボットの名前を入れて話しかける<br><span class="muted">例: 「AI_Bot 木を集めてきて」</span></li>
+            <li>大きな仕事は <b>グループ</b> で分担する<br><span class="muted">「グループ」でボットを重ねてチームを作り、指示を出すと、役割を分けて同時に動きます。ボットに「みんなで○○して」と話しかけてもOK</span></li>
+            <li>何段階も必要なことは <b>ゴール</b> にする<br><span class="muted">例: <code>!goal 鉄のツルハシを作る</code> → 計画を立てて順番にこなします</span></li>
+          </ol>
+          <div class="note">ボットは <b>設定 → ボット一覧</b> で何人でも追加できます。特定のボットにだけ命令するときは <code>!ボット名 follow</code> のように書きます。</div>
+          <div class="note">バニラの「LANに公開」は正規アカウントしか入れません。オフラインのボットを入れるには <code>server.properties</code> で <code>online-mode=false</code> にした1.20.1サーバーを使うか、ログイン方式を「Microsoftアカウント」にしてください。</div>
+        </div>
+        <div class="card">
+          <div class="card-title">ゲーム内コマンド (AIなしでも動く)</div>
+          <table class="cmd-table" id="cmdTable">
+            <tr><td><code>!goal 内容</code> / <code>!goal stop</code></td><td>ゴールを設定 / 中止</td></tr>
+            <tr><td><code>!team チーム名 内容</code> / <code>!team チーム名 stop</code></td><td>グループに指示 / 中止 (グループが1つならチーム名は省略できます)</td></tr>
+            <tr><td><code>!auto on</code> / <code>!auto off</code></td><td>自立モードを切り替え</td></tr>
+            <tr><td><code>!follow</code></td><td>ついてくる</td></tr>
+            <tr><td><code>!come</code></td><td>こっちに来る</td></tr>
+            <tr><td><code>!stop</code></td><td>止まる</td></tr>
+            <tr><td><code>!goto x y z</code></td><td>座標へ移動</td></tr>
+            <tr><td><code>!collect oak_log 10</code></td><td>ブロックを集める</td></tr>
+            <tr><td><code>!attack zombie</code></td><td>攻撃する</td></tr>
+            <tr><td><code>!guard</code> / <code>!guard here</code></td><td>あなた / その場所を守る</td></tr>
+            <tr><td><code>!give bread 3</code></td><td>アイテムをもらう</td></tr>
+            <tr><td><code>!drop dirt 64</code></td><td>アイテムを捨てる</td></tr>
+            <tr><td><code>!equip iron_sword</code></td><td>装備する</td></tr>
+            <tr><td><code>!craft stick 4</code></td><td>クラフトする</td></tr>
+            <tr><td><code>!eat</code> / <code>!sleep</code></td><td>食べる / 寝る</td></tr>
+            <tr><td><code>!status</code> / <code>!inv</code></td><td>状態 / 持ち物を言う</td></tr>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-title">AIができる行動</div>
+          <ul class="action-docs" id="actionDocs"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Microsoftログイン -->
+<div class="modal hidden" id="msaModal">
+  <div class="modal-box">
+    <h2>Microsoftでログイン</h2>
+    <p>下のページを開いて、コードを入力してください。</p>
+    <a id="msaLink" target="_blank" class="msa-link"></a>
+    <div class="msa-code" id="msaCode"></div>
+    <button class="btn btn-primary" id="msaClose">閉じる</button>
+  </div>
+</div>
+
+<!-- グループを作る -->
+<div class="modal hidden" id="groupModal">
+  <form class="modal-box gm" id="groupForm" autocomplete="off">
+    <div class="gm-preview" id="gmPreview">
+      <div class="gm-stack" id="gmStack"></div>
+      <div class="gm-ptext"><div class="gm-pname" id="gmPName">チーム</div><div class="muted small" id="gmPCount">0人</div></div>
+    </div>
+    <label class="gm-field"><span>名前</span><input id="gmName" maxlength="24" placeholder="例: 木こり隊"></label>
+    <div class="gm-field"><span>色</span><div class="swatches" id="gmColors"></div></div>
+    <div class="gm-field"><span>メンバー <em class="muted">2〜3人がおすすめ・最大4人</em></span><div class="gm-pick" id="gmPick"></div></div>
+    <div class="gm-actions">
+      <button type="button" class="btn" id="gmCancel">やめる</button>
+      <button class="btn btn-primary" id="gmCreate">グループを作る</button>
+    </div>
+  </form>
+</div>
+
+<!-- インスタンスを作る -->
+<div class="modal hidden" id="instModal">
+  <form class="modal-box gm im" id="instForm" autocomplete="off">
+    <div class="gm-preview im-preview" id="imPreview">
+      <span class="inst-ic lg" id="imIc"></span>
+      <div class="gm-ptext"><div class="gm-pname" id="imPName">新しいインスタンス</div><div class="muted small" id="imPSub">1.20.1 · Fabric</div></div>
+    </div>
+    <div class="inst-fields" id="imFields"></div>
+    <div class="gm-field im-copy">
+      <label class="check"><input type="checkbox" id="imCopyBots" checked> 今のボットとグループを使う</label>
+      <label class="check"><input type="checkbox" id="imCopyAi" checked> 今のAIの設定を使う (APIキーも)</label>
+      <label class="check"><input type="checkbox" id="imSwitch" checked> 作ったらこのインスタンスに切り替える</label>
+    </div>
+    <div class="gm-actions">
+      <button type="button" class="btn" id="imCancel">やめる</button>
+      <button class="btn btn-primary" id="imCreate">作る</button>
+    </div>
+  </form>
+</div>
+
+<!-- ボットを追加 -->
+<div class="modal hidden" id="addBotModal">
+  <form class="modal-box gm" id="addBotForm" autocomplete="off">
+    <h2 class="gm-title">ボットを追加</h2>
+    <label class="gm-field"><span>名前 <em class="muted">英数字と _ で3〜16文字</em></span><input id="abName" maxlength="16" placeholder="例: Helper_2" pattern="[A-Za-z0-9_]{3,16}" required></label>
+    <label class="gm-field"><span>性格 <em class="muted">空欄なら共通の性格</em></span><textarea id="abPers" rows="3" placeholder="例: 無口だけど仕事は早い。木こりが得意"></textarea></label>
+    <label class="gm-field"><span>グループ</span><select id="abGroup"><option value="">入れない</option></select></label>
+    <div class="gm-actions">
+      <button type="button" class="btn" id="abCancel">やめる</button>
+      <button class="btn btn-primary">追加する</button>
+    </div>
+  </form>
+</div>
+
+<!-- 右クリックメニュー -->
+<div class="ctx hidden" id="ctxMenu" role="menu"></div>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="icons.js"></script>
+<script src="app.js"></script>
+<script src="groups.js"></script>
+<script src="instances.js"></script>
+</body>
+</html>

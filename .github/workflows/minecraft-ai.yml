@@ -1,0 +1,47 @@
+name: Build Minecraft AI
+on:
+  push:
+    branches: [build-minecraft-ai]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: "1.0.0"
+      ELECTRON: "45.5.0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install production libraries
+        working-directory: minecraft-ai
+        run: |
+          npm install --omit=dev --ignore-scripts --no-fund --no-audit
+          cd node_modules/minecraft-data/minecraft-data/data/bedrock && ls | grep -v '^common$' | xargs rm -rf
+      - name: Smoke test
+        working-directory: minecraft-ai
+        run: |
+          timeout 60 env NO_BROWSER=1 node -e "const s=require('./src/index.js');Promise.resolve(s.ready).then(async u=>{const r=await fetch(u);if(r.status!==200)process.exit(1);require('minecraft-data')('1.20.1');console.log('ok',u);process.exit(0)}).catch(e=>{console.error(e);process.exit(1)})"
+          rm -rf config.json usage.json instances window-state.json
+      - name: Assemble
+        run: |
+          curl -sSL -o electron.zip "https://github.com/electron/electron/releases/download/v${ELECTRON}/electron-v${ELECTRON}-win32-x64.zip"
+          mkdir "Minecraft AI" && cd "Minecraft AI" && unzip -q ../electron.zip
+          mv electron.exe "Minecraft AI.exe" && rm -f resources/default_app.asar
+          mkdir -p resources/app
+          cp "../minecraft-ai/README-ja.txt" "はじめにお読みください.txt"
+          cd ../minecraft-ai && cp -r src public desktop blueprints skins textures.zip package.json node_modules "../Minecraft AI/resources/app/"
+          cd .. && zip -qry9 "MinecraftAI-v${VERSION}-win-x64.zip" "Minecraft AI"
+          ls -la *.zip
+      - name: Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="minecraft-ai-v${VERSION}"
+          gh release delete "$TAG" -y --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" "MinecraftAI-v${VERSION}-win-x64.zip" --target "$GITHUB_SHA" \
+            --title "Minecraft AI v${VERSION}" \
+            --notes "Minecraft AI (Windows版) v${VERSION}。zipを展開して「Minecraft AI.exe」を起動します。Node.jsのインストールは不要です。詳しくは https://kengo-studio.pages.dev/minecraft-ai/"
